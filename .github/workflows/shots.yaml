@@ -41,15 +41,27 @@ jobs:
           def adb(*a):
               return subprocess.run(['adb', *a], check=True, capture_output=True).stdout
 
-          def tap(text):
-              for _ in range(6):
-                  adb('shell', 'uiautomator', 'dump', '/sdcard/u.xml')
-                  root = ET.fromstring(adb('exec-out', 'cat', '/sdcard/u.xml'))
+          def tap(text, press=True):
+              for _ in range(25):
+                  try:
+                      adb('shell', 'uiautomator', 'dump', '/sdcard/u.xml')
+                      root = ET.fromstring(adb('exec-out', 'cat', '/sdcard/u.xml'))
+                  except Exception as e:
+                      print(e)
+                      time.sleep(2)
+                      continue
                   hits = []
+                  for n in root.iter('node'):
+                      if n.get('resource-id') == 'android:id/aerr_wait':
+                          x1, y1, x2, y2 = map(int, re.findall(r'\d+', n.get('bounds')))
+                          adb('shell', 'input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2))
                   for n in root.iter('node'):
                       if any(text in n.get(k, '') for k in ('text', 'content-desc', 'tooltip-text', 'hint')):
                           x1, y1, x2, y2 = map(int, re.findall(r'\d+', n.get('bounds')))
                           hits.append(((x2 - x1) * (y2 - y1), (x1 + x2) // 2, (y1 + y2) // 2))
+                  if hits and not press:
+                      time.sleep(2)
+                      return
                   if hits:
                       _, x, y = min(hits)
                       print('tap', text, x, y)
@@ -67,6 +79,7 @@ jobs:
               adb('shell', 'am', 'force-stop', PKG)
               adb('shell', 'monkey', '-p', PKG, '-c', 'android.intent.category.LAUNCHER', '1')
               time.sleep(wait)
+              tap('Створити акаунт', press=False)
 
           def tour(prefix):
               shot(prefix + '_login')
@@ -78,6 +91,8 @@ jobs:
               tap('Профіль')
               shot(prefix + '_profile')
 
+          time.sleep(30)
+          adb('shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1')
           adb('install', 'build/app/outputs/flutter-apk/app-debug.apk')
           start(25)
           tour('phone')
@@ -108,6 +123,8 @@ jobs:
           arch: x86_64
           target: google_apis
           profile: pixel_6
+          cores: 4
+          ram-size: 4096M
           disable-animations: false
           script: python3 -u /tmp/shots.py
       - name: Save the media
