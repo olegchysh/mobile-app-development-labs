@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:my_project/mock_data.dart';
+import 'package:my_project/domain/sensor.dart';
 
 class SensorCard extends StatelessWidget {
   const SensorCard({required this.sensor, super.key});
