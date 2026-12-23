@@ -1,30 +1,39 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-
 import 'package:my_project/main.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  Future<void> openApp(WidgetTester tester, Size size) async {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const GreenhouseApp());
+  }
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  Future<void> tapOn(WidgetTester tester, Finder finder) async {
+    await tester.ensureVisible(finder);
+    await tester.tap(finder);
+    await tester.pumpAndSettle();
+  }
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  const sizes = {'телефон': Size(375, 667), 'планшет': Size(800, 1280)};
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
-  });
+  for (final item in sizes.entries) {
+    testWidgets('переходи між екранами: ${item.key}', (tester) async {
+      await openApp(tester, item.value);
+
+      await tapOn(tester, find.text('Створити акаунт'));
+      expect(find.text('Реєстрація'), findsOneWidget);
+
+      await tapOn(tester, find.text('Вже є акаунт'));
+      await tapOn(tester, find.text('Увійти'));
+      expect(find.text('Моя теплиця'), findsOneWidget);
+
+      await tapOn(tester, find.byTooltip('Профіль'));
+      expect(find.text('Степан Ткачишин'), findsOneWidget);
+
+      await tapOn(tester, find.text('Вийти'));
+      expect(find.text('Увійти'), findsOneWidget);
+    });
+  }
 }
