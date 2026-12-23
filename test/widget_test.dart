@@ -3,32 +3,37 @@ import 'package:material_ui/material_ui.dart';
 import 'package:my_project/main.dart';
 
 void main() {
-  Future<void> submit(WidgetTester tester, String input) async {
-    await tester.enterText(find.byType(TextField), input);
-    await tester.tap(find.byType(FilledButton));
+  Future<void> openApp(WidgetTester tester, Size size) async {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const GreenhouseApp());
+  }
+
+  Future<void> tapOn(WidgetTester tester, Finder finder) async {
+    await tester.ensureVisible(finder);
+    await tester.tap(finder);
     await tester.pumpAndSettle();
   }
 
-  String counterText(WidgetTester tester) {
-    return tester.widget<Text>(find.byKey(const Key('counter'))).data!;
+  const sizes = {'телефон': Size(375, 667), 'планшет': Size(800, 1280)};
+
+  for (final item in sizes.entries) {
+    testWidgets('переходи між екранами: ${item.key}', (tester) async {
+      await openApp(tester, item.value);
+
+      await tapOn(tester, find.text('Створити акаунт'));
+      expect(find.text('Реєстрація'), findsOneWidget);
+
+      await tapOn(tester, find.text('Вже є акаунт'));
+      await tapOn(tester, find.text('Увійти'));
+      expect(find.text('Моя теплиця'), findsOneWidget);
+
+      await tapOn(tester, find.byTooltip('Профіль'));
+      expect(find.text('Степан Ткачишин'), findsOneWidget);
+
+      await tapOn(tester, find.text('Вийти'));
+      expect(find.text('Увійти'), findsOneWidget);
+    });
   }
-
-  testWidgets('лічильник реагує на всі три сценарії', (tester) async {
-    await tester.pumpWidget(const CounterApp());
-    expect(counterText(tester), '0');
-
-    await submit(tester, '12');
-    expect(counterText(tester), '12');
-
-    await submit(tester, '-5');
-    expect(counterText(tester), '7');
-
-    await submit(tester, 'hello');
-    expect(counterText(tester), '7');
-    expect(find.textContaining('Введіть ціле число'), findsOneWidget);
-
-    await submit(tester, 'Avada Kedavra');
-    expect(counterText(tester), '0');
-    expect(find.textContaining('Введіть ціле число'), findsNothing);
-  });
 }
