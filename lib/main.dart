@@ -1,21 +1,30 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:my_project/counter_page.dart';
+import 'package:my_project/screens/login_screen.dart';
+import 'package:my_project/screens/main_screen.dart';
+import 'package:my_project/screens/registration_screen.dart';
+import 'package:my_project/screens/user_profile_screen.dart';
 
 void main() {
-  runApp(const CounterApp());
+  runApp(const GreenhouseApp());
 }
 
-class CounterApp extends StatelessWidget {
-  const CounterApp({super.key});
+class GreenhouseApp extends StatelessWidget {
+  const GreenhouseApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Лабораторна робота №1',
+      title: 'Розумна теплиця',
+      debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.green),
       ),
-      home: const CounterPage(),
+      routes: {
+        '/': (context) => const LoginScreen(),
+        '/register': (context) => const RegistrationScreen(),
+        '/main': (context) => const MainScreen(),
+        '/profile': (context) => const UserProfileScreen(),
+      },
     );
   }
 }
