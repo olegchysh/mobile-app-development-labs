@@ -1,0 +1,80 @@
+name: Screenshots
+on:
+  push:
+    branches: [setup]
+    paths: [.github/workflows/shots.yaml]
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: lab-01
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: dart format --output=show --set-exit-if-changed lib test
+      - run: flutter analyze
+      - run: flutter test
+      - run: flutter build apk --debug
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Write the script
+        run: |
+          cat > /tmp/shots.sh <<'S'
+          set -e
+          D=docs/screenshots
+          mkdir -p $D
+          adb install build/app/outputs/flutter-apk/app-debug.apk
+          adb shell settings put secure show_ime_with_hard_keyboard 0
+          adb shell monkey -p com.example.my_project -c android.intent.category.LAUNCHER 1
+          sleep 25
+          shot() { adb exec-out screencap -p > $D/$1.png; }
+          field() {
+            adb shell uiautomator dump /sdcard/u.xml > /dev/null
+            adb shell cat /sdcard/u.xml | grep -o 'class="android.widget.EditText"[^>]*' | grep -o 'bounds="[^"]*"' | tr -c '0-9\n' ' ' | awk '{print int(($1+$3)/2), int(($2+$4)/2)}'
+          }
+          enter() {
+            P=$(field)
+            echo "field at $P"
+            adb shell input tap $P
+            sleep 3
+            adb shell input text "$1"
+            sleep 2
+            adb shell input keyevent 66
+            sleep 3
+          }
+          shot 1_start
+          enter 12
+          enter -5
+          shot 2_integer
+          enter hello
+          shot 3_invalid
+          P=$(field)
+          adb shell input tap $P
+          sleep 2
+          adb shell input keyevent 123
+          for i in 1 2 3 4 5; do adb shell input keyevent 67; done
+          enter Avada%sKedavra
+          shot 4_reset
+          S
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          script: bash /tmp/shots.sh
+      - name: Save the screenshots
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/screenshots
+          git commit -m "Add emulator screenshots"
+          git push origin lab-01
