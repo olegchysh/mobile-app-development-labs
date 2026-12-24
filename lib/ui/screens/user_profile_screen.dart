@@ -1,15 +1,16 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:my_project/domain/auth_repository.dart';
 import 'package:my_project/domain/user.dart';
+import 'package:my_project/services.dart';
 import 'package:my_project/ui/widgets/app_button.dart';
 import 'package:my_project/ui/widgets/info_row.dart';
+import 'package:my_project/ui/widgets/logout_dialog.dart';
 import 'package:my_project/ui/widgets/page_body.dart';
 import 'package:my_project/ui/widgets/page_header.dart';
 
 class UserProfileScreen extends StatefulWidget {
-  const UserProfileScreen({required this.authRepository, super.key});
+  const UserProfileScreen({required this.services, super.key});
 
-  final AuthRepository authRepository;
+  final Services services;
 
   @override
   State<UserProfileScreen> createState() => _UserProfileScreenState();
@@ -25,16 +26,28 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   }
 
   Future<void> _loadUser() async {
-    final user = await widget.authRepository.getCurrentUser();
+    final user = await widget.services.auth.getCurrentUser();
     if (mounted) {
       setState(() => _user = user);
     }
   }
 
   Future<void> _logout() async {
-    await widget.authRepository.logout();
+    final isConfirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => const LogoutDialog(),
+    );
+    if (isConfirmed != true) {
+      return;
+    }
+
+    await widget.services.auth.logout();
     if (mounted) {
-      await Navigator.pushNamedAndRemoveUntil(context, '/', (route) => false);
+      await Navigator.pushNamedAndRemoveUntil(
+        context,
+        '/login',
+        (route) => false,
+      );
     }
   }
 

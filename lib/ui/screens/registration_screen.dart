@@ -1,16 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:my_project/domain/app_exception.dart';
-import 'package:my_project/domain/auth_repository.dart';
 import 'package:my_project/domain/user.dart';
 import 'package:my_project/domain/validators.dart';
+import 'package:my_project/services.dart';
 import 'package:my_project/ui/widgets/app_button.dart';
 import 'package:my_project/ui/widgets/app_text_field.dart';
 import 'package:my_project/ui/widgets/page_body.dart';
 
 class RegistrationScreen extends StatefulWidget {
-  const RegistrationScreen({required this.authRepository, super.key});
+  const RegistrationScreen({required this.services, super.key});
 
-  final AuthRepository authRepository;
+  final Services services;
 
   @override
   State<RegistrationScreen> createState() => _RegistrationScreenState();
@@ -36,10 +36,18 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
       return;
     }
 
+    if (!await widget.services.network.isOnline()) {
+      _showMessage('Немає інтернету');
+      return;
+    }
+    if (!mounted) {
+      return;
+    }
+
     setState(() => _isLoading = true);
     try {
       final user = User(name: _name.text.trim(), email: _email.text.trim());
-      await widget.authRepository.register(user, _password.text);
+      await widget.services.auth.register(user, _password.text);
     } on AppException catch (error) {
       _showMessage(error.message);
       if (mounted) {

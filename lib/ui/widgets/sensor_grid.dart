@@ -3,7 +3,9 @@ import 'package:my_project/domain/sensor.dart';
 import 'package:my_project/ui/widgets/sensor_card.dart';
 
 class SensorGrid extends StatelessWidget {
-  const SensorGrid({super.key});
+  const SensorGrid({required this.temperature, super.key});
+
+  final String? temperature;
 
   @override
   Widget build(BuildContext context) {
@@ -16,7 +18,16 @@ class SensorGrid extends StatelessWidget {
       crossAxisSpacing: 12,
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      children: [for (final sensor in sensors) SensorCard(sensor: sensor)],
+      children: [
+        SensorCard(
+          sensor: Sensor(
+            'Температура',
+            temperature == null ? '...' : '$temperature °C',
+            Icons.thermostat,
+          ),
+        ),
+        for (final sensor in sensors) SensorCard(sensor: sensor),
+      ],
     );
   }
 }

@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:my_project/data/local_auth_repository.dart';
-import 'package:my_project/data/local_device_repository.dart';
 import 'package:my_project/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'fakes.dart';
 
 void main() {
   Future<void> tapOn(WidgetTester tester, Finder finder) async {
@@ -21,10 +21,7 @@ void main() {
       addTearDown(tester.view.reset);
 
       await tester.pumpWidget(
-        GreenhouseApp(
-          authRepository: LocalAuthRepository(),
-          deviceRepository: LocalDeviceRepository(),
-        ),
+        GreenhouseApp(services: createServices(), isLoggedIn: false),
       );
 
       await tapOn(tester, find.text('Створити акаунт'));
@@ -52,6 +49,49 @@ void main() {
 
       await tapOn(tester, find.byTooltip('Профіль'));
       expect(find.text('stepan@example.com'), findsOneWidget);
+
+      await tapOn(tester, find.text('Вийти'));
+      await tapOn(tester, find.text('Так, вийти'));
+      expect(find.text('Увійти'), findsOneWidget);
     });
   }
+
+  testWidgets('без інтернету вхід заблоковано', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final network = FakeNetworkService()..online = false;
+    await tester.pumpWidget(
+      GreenhouseApp(
+        services: createServices(network: network),
+        isLoggedIn: false,
+      ),
+    );
+
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'stepan@example.com');
+    await tester.enterText(fields.at(1), 'password1');
+    await tapOn(tester, find.text('Увійти'));
+
+    expect(find.text('Немає інтернету'), findsOneWidget);
+  });
+
+  testWidgets('температура і втрата мережі', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final network = FakeNetworkService();
+    final sensors = FakeSensorService();
+    await tester.pumpWidget(
+      GreenhouseApp(
+        services: createServices(network: network, sensors: sensors),
+        isLoggedIn: true,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    sensors.controller.add('25.5');
+    await tester.pumpAndSettle();
+    expect(find.text('25.5 °C'), findsOneWidget);
+
+    network.controller.add(false);
+    await tester.pumpAndSettle();
+    expect(find.text("Немає з'єднання з інтернетом"), findsOneWidget);
+  });
 }

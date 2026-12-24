@@ -1,16 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:my_project/domain/app_exception.dart';
-import 'package:my_project/domain/auth_repository.dart';
 import 'package:my_project/domain/validators.dart';
+import 'package:my_project/services.dart';
 import 'package:my_project/ui/widgets/app_button.dart';
 import 'package:my_project/ui/widgets/app_text_field.dart';
 import 'package:my_project/ui/widgets/page_body.dart';
 import 'package:my_project/ui/widgets/page_header.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({required this.authRepository, super.key});
+  const LoginScreen({required this.services, super.key});
 
-  final AuthRepository authRepository;
+  final Services services;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -34,9 +34,17 @@ class _LoginScreenState extends State<LoginScreen> {
       return;
     }
 
+    if (!await widget.services.network.isOnline()) {
+      _showMessage('Немає інтернету');
+      return;
+    }
+    if (!mounted) {
+      return;
+    }
+
     setState(() => _isLoading = true);
     try {
-      await widget.authRepository.login(_email.text.trim(), _password.text);
+      await widget.services.auth.login(_email.text.trim(), _password.text);
     } on AppException catch (error) {
       _showMessage(error.message);
       if (mounted) {
