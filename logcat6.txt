@@ -1,0 +1,37 @@
+--------- beginning of main
+12-24 07:29:36.918  5155  5245 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES).
+12-24 07:29:37.138  5155  5255 I flutter : The Dart VM service is listening on http://127.0.0.1:35711/_PVG3sSfwAU=/
+12-24 07:30:51.806  6640  6699 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES).
+12-24 07:30:52.165  6640  6713 I flutter : The Dart VM service is listening on http://127.0.0.1:42819/u0balsMqy3s=/
+12-24 07:31:42.211  6640  6640 E flutter : [ERROR:flutter/runtime/dart_vm_initializer.cc(40)] Unhandled Exception: SocketException: Software caused connection abort (OS Error: Software caused connection abort, errno = 103), address = broker.hivemq.com, port = 40798
+12-24 07:31:42.211  6640  6640 E flutter : 
+12-24 07:31:42.215  6640  6640 E flutter : [ERROR:flutter/runtime/dart_vm_initializer.cc(40)] Unhandled Exception: SocketException: Software caused connection abort (OS Error: Software caused connection abort, errno = 103), address = broker.hivemq.com, port = 35146
+12-24 07:31:42.215  6640  6640 E flutter : 
+12-24 07:31:42.215  6640  6640 E flutter : [ERROR:flutter/runtime/dart_vm_initializer.cc(40)] Unhandled Exception: SocketException: Software caused connection abort (OS Error: Software caused connection abort, errno = 103), address = broker.hivemq.com, port = 37644
+12-24 07:31:42.215  6640  6640 E flutter : 
+12-24 07:31:42.216  6640  6640 E flutter : [ERROR:flutter/runtime/dart_vm_initializer.cc(40)] Unhandled Exception: SocketException: Software caused connection abort (OS Error: Software caused connection abort, errno = 103), address = broker.hivemq.com, port = 40792
+12-24 07:31:42.216  6640  6640 E flutter : 
+12-24 07:31:42.216  6640  6640 E flutter : [ERROR:flutter/runtime/dart_vm_initializer.cc(40)] Unhandled Exception: SocketException: Software caused connection abort (OS Error: Software caused connection abort, errno = 103), address = broker.hivemq.com, port = 37642
+12-24 07:31:42.216  6640  6640 E flutter : 
+12-24 07:31:42.216  6640  6640 E flutter : [ERROR:flutter/runtime/dart_vm_initializer.cc(40)] Unhandled Exception: SocketException: Software caused connection abort (OS Error: Software caused connection abort, errno = 103), address = broker.hivemq.com, port = 56922
+12-24 07:31:42.216  6640  6640 E flutter : 
+12-24 07:31:42.216  6640  6640 E flutter : [ERROR:flutter/runtime/dart_vm_initializer.cc(40)] Unhandled Exception: SocketException: Software caused connection abort (OS Error: Software caused connection abort, errno = 103), address = broker.hivemq.com, port = 34632
+12-24 07:31:42.216  6640  6640 E flutter : 
+12-24 07:33:02.778  6640  6640 E flutter : [ERROR:flutter/runtime/dart_vm_initializer.cc(40)] Unhandled Exception: SocketException: Software caused connection abort (OS Error: Software caused connection abort, errno = 103), address = broker.hivemq.com, port = 51308
+12-24 07:33:02.778  6640  6640 E flutter : 
+12-24 07:33:02.779  6640  6640 E flutter : [ERROR:flutter/runtime/dart_vm_initializer.cc(40)] Unhandled Exception: SocketException: Software caused connection abort (OS Error: Software caused connection abort, errno = 103), address = broker.hivemq.com, port = 54270
+12-24 07:33:02.779  6640  6640 E flutter : 
+12-24 07:33:11.854  9124  9177 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES).
+12-24 07:33:12.307  9124  9192 I flutter : The Dart VM service is listening on http://127.0.0.1:44219/0zTBuxR9D-A=/
+12-24 07:34:16.075  9800  9826 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES).
+12-24 07:34:16.278  9800  9832 I flutter : The Dart VM service is listening on http://127.0.0.1:37697/3wyFFyiNo_Q=/
+12-24 07:36:52.474  9800  9800 E flutter : [ERROR:flutter/runtime/dart_vm_initializer.cc(40)] Unhandled Exception: SocketException: Software caused connection abort (OS Error: Software caused connection abort, errno = 103), address = broker.hivemq.com, port = 56574
+12-24 07:36:52.474  9800  9800 E flutter : 
+12-24 07:36:52.475  9800  9800 E flutter : [ERROR:flutter/runtime/dart_vm_initializer.cc(40)] Unhandled Exception: SocketException: Software caused connection abort (OS Error: Software caused connection abort, errno = 103), address = broker.hivemq.com, port = 56580
+12-24 07:36:52.475  9800  9800 E flutter : 
+12-24 07:36:52.492  9800  9800 E flutter : [ERROR:flutter/runtime/dart_vm_initializer.cc(40)] Unhandled Exception: SocketException: Software caused connection abort (OS Error: Software caused connection abort, errno = 103), address = broker.hivemq.com, port = 56274
+12-24 07:36:52.492  9800  9800 E flutter : 
+12-24 07:37:01.432 12847 12929 I flutter : The Dart VM service is listening on http://127.0.0.1:46337/_Y4U_tGyJTc=/
+12-24 07:37:01.446 12847 12906 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES).
+12-24 07:38:28.753 13935 13961 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES).
+12-24 07:38:28.850 13935 13967 I flutter : The Dart VM service is listening on http://127.0.0.1:42311/jC_qiXtsgkM=/

@@ -1,0 +1,9 @@
+http://localhost:8000
+127.0.0.1 - - [24/Dec/2026 07:39:21] "POST /register HTTP/1.1" 201 -
+127.0.0.1 - - [24/Dec/2026 07:39:22] "GET /devices HTTP/1.1" 200 -
+127.0.0.1 - - [24/Dec/2026 07:39:43] "POST /devices HTTP/1.1" 201 -
+127.0.0.1 - - [24/Dec/2026 07:39:44] "GET /devices HTTP/1.1" 200 -
+127.0.0.1 - - [24/Dec/2026 07:40:02] "PUT /devices/1c7e0cbf-199d-457f-b852-be74ecb7dd78 HTTP/1.1" 200 -
+127.0.0.1 - - [24/Dec/2026 07:40:03] "GET /devices HTTP/1.1" 200 -
+127.0.0.1 - - [24/Dec/2026 07:40:10] "DELETE /devices/1c7e0cbf-199d-457f-b852-be74ecb7dd78 HTTP/1.1" 200 -
+127.0.0.1 - - [24/Dec/2026 07:40:11] "GET /devices HTTP/1.1" 200 -

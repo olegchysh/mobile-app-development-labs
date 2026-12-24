@@ -1,0 +1,36 @@
+Resolving dependencies...
+Downloading packages...
+  cupertino_icons 1.0.9 (2.0.0 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
++ my_flashlight_plugin 0.0.1 from git https://github.com/olegchysh/my_flashlight_plugin.git at efce6c
+  test_api 0.7.14 (0.7.16 available)
+  vector_math 2.4.3 (2.4.4 available)
+Changed 1 dependency!
+4 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Upgrading analysis_options.yaml to exclude build and platform directories.
+Formatted lib/injection.dart
+Formatted lib/ui/screens/login_screen.dart
+Formatted lib/ui/screens/registration_screen.dart
+Formatted lib/ui/widgets/flashlight_secret.dart
+Formatted 52 files (4 changed) in 0.03 seconds.
+Analyzing a...                                                  
+No issues found! (ran in 3.2s)
+
+::group::✅ Passing tests
+✅ /home/runner/work/mobile-app-development-labs/mobile-app-development-labs/a/test/repository_test.dart: помилка сервера при неправильному паролі
+✅ /home/runner/work/mobile-app-development-labs/mobile-app-development-labs/a/test/repository_test.dart: без мережі дані беруться з кешу
+✅ /home/runner/work/mobile-app-development-labs/mobile-app-development-labs/a/test/repository_test.dart: без мережі та кешу буде помилка
+✅ /home/runner/work/mobile-app-development-labs/mobile-app-development-labs/a/test/flashlight_test.dart: на iOS показує діалог замість помилки
+✅ /home/runner/work/mobile-app-development-labs/mobile-app-development-labs/a/test/widget_test.dart: реєстрація і робота з пристроями, Size(375.0, 667.0)
+✅ /home/runner/work/mobile-app-development-labs/mobile-app-development-labs/a/test/validators_test.dart: ім'я без цифр
+✅ /home/runner/work/mobile-app-development-labs/mobile-app-development-labs/a/test/validators_test.dart: пошта з @ і доменом
+✅ /home/runner/work/mobile-app-development-labs/mobile-app-development-labs/a/test/validators_test.dart: пароль від 8 символів
+✅ /home/runner/work/mobile-app-development-labs/mobile-app-development-labs/a/test/widget_test.dart: реєстрація і робота з пристроями, Size(800.0, 1280.0)
+✅ /home/runner/work/mobile-app-development-labs/mobile-app-development-labs/a/test/widget_test.dart: без інтернету вхід заблоковано
+✅ /home/runner/work/mobile-app-development-labs/mobile-app-development-labs/a/test/widget_test.dart: температура і втрата мережі
+::endgroup::
+
+🎉 11 tests passed.
+Running Gradle task 'assembleDebug'...                             13.1s
+✓ Built build/app/outputs/flutter-apk/app-debug.apk

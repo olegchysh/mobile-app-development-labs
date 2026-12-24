@@ -1,0 +1,3 @@
+http://localhost:8000
+127.0.0.1 - - [24/Dec/2026 07:41:56] "POST /register HTTP/1.1" 201 -
+127.0.0.1 - - [24/Dec/2026 07:41:57] "GET /devices HTTP/1.1" 200 -
