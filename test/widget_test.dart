@@ -1,30 +1,97 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-
 import 'package:my_project/main.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'fakes.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  Future<void> tapOn(WidgetTester tester, Finder finder) async {
+    await tester.ensureVisible(finder);
+    await tester.pumpAndSettle();
+    await tester.tap(finder);
+    await tester.pumpAndSettle();
+  }
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  for (final size in const [Size(375, 667), Size(800, 1280)]) {
+    testWidgets('реєстрація і робота з пристроями, $size', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+      await tester.pumpWidget(
+        GreenhouseApp(services: createServices(), isLoggedIn: false),
+      );
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+      await tapOn(tester, find.text('Створити акаунт'));
+      await tapOn(tester, find.text('Зареєструватися'));
+      expect(find.text('Введіть правильну пошту'), findsOneWidget);
+
+      final fields = find.byType(TextFormField);
+      await tester.enterText(fields.at(0), 'Степан');
+      await tester.enterText(fields.at(1), 'stepan@example.com');
+      await tester.enterText(fields.at(2), 'password1');
+      await tapOn(tester, find.text('Зареєструватися'));
+      expect(find.text('Моя теплиця'), findsOneWidget);
+
+      await tapOn(tester, find.byTooltip('Додати пристрій'));
+      await tester.enterText(find.byType(TextFormField), 'Лампа');
+      await tapOn(tester, find.text('Зберегти'));
+      await tester.scrollUntilVisible(
+        find.text('Лампа'),
+        100,
+        scrollable: find.byType(Scrollable).first,
+      );
+
+      await tapOn(tester, find.byTooltip('Видалити Лампа'));
+      expect(find.text('Лампа'), findsNothing);
+
+      await tapOn(tester, find.byTooltip('Профіль'));
+      expect(find.text('stepan@example.com'), findsOneWidget);
+
+      await tapOn(tester, find.text('Вийти'));
+      await tapOn(tester, find.text('Так, вийти'));
+      expect(find.text('Увійти'), findsOneWidget);
+    });
+  }
+
+  testWidgets('без інтернету вхід заблоковано', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final network = FakeNetworkService()..online = false;
+    await tester.pumpWidget(
+      GreenhouseApp(
+        services: createServices(network: network),
+        isLoggedIn: false,
+      ),
+    );
+
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'stepan@example.com');
+    await tester.enterText(fields.at(1), 'password1');
+    await tapOn(tester, find.text('Увійти'));
+
+    expect(find.text('Немає інтернету'), findsOneWidget);
+  });
+
+  testWidgets('температура і втрата мережі', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final network = FakeNetworkService();
+    final sensors = FakeSensorService();
+    await tester.pumpWidget(
+      GreenhouseApp(
+        services: createServices(network: network, sensors: sensors),
+        isLoggedIn: true,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    sensors.controller.add('25.5');
+    await tester.pumpAndSettle();
+    expect(find.text('25.5 °C'), findsOneWidget);
+
+    network.controller.add(false);
+    await tester.pumpAndSettle();
+    expect(find.text("Немає з'єднання з інтернетом"), findsOneWidget);
   });
 }
