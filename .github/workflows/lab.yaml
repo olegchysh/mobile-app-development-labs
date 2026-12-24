@@ -48,3 +48,38 @@ jobs:
           script: bash /tmp/ci/run.sh demo
         env:
           TOKEN: ${{ github.token }}
+  ios:
+    needs: lab
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: setup
+          path: s
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/lab-7-native
+          path: a
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: mkdir -p /tmp/ci && tar xzf s/ci/payload.tgz -C /tmp/ci
+      - name: Record
+        working-directory: a
+        run: bash /tmp/ci/ios.sh > /tmp/ioslog.txt 2>&1
+      - name: Save
+        if: always()
+        working-directory: a
+        run: |
+          tail -80 /tmp/ioslog.txt
+          git config user.name "${{ github.actor }}"
+          git config user.email "${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com"
+          if grep -q DIALOG_SHOWN /tmp/ios.txt; then
+            brew install ffmpeg > /dev/null 2>&1 || true
+            S=$(ffprobe -v error -show_entries format=duration -of csv=p=0 /tmp/ios.mov | awk '{print ($1>18)?$1-18:0}')
+            ffmpeg -v error -y -ss $S -i /tmp/ios.mov -vf "fps=15,scale=540:-2" -c:v libx264 -crf 28 -pix_fmt yuv420p docs/lab7/ios_demo.mp4 || cp /tmp/ios.mov docs/lab7/ios_demo.mov
+            cp /tmp/ios_dialog.png docs/lab7/
+            git add docs/lab7 && git commit -m "Add iOS fallback demo" && git push origin HEAD:feature/lab-7-native
+          fi
+          git checkout -q --orphan ioslog && git rm -rqf . && cp /tmp/ioslog.txt . && git add -f ioslog.txt && git commit -qm logs && git push -qf origin HEAD:refs/heads/ci-ios
