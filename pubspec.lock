@@ -397,6 +397,15 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "10.14.0"
+  my_flashlight_plugin:
+    dependency: "direct main"
+    description:
+      path: "."
+      ref: HEAD
+      resolved-ref: efce6c5308c79acbca80e5f01a02ad2aeea84bc9
+      url: "https://github.com/olegchysh/my_flashlight_plugin.git"
+    source: git
+    version: "0.0.1"
   nested:
     dependency: transitive
     description:

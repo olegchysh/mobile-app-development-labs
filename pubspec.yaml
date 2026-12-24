@@ -42,6 +42,8 @@ dependencies:
   flutter_secure_storage: ^11.2.0
   flutter_bloc: ^9.1.4
   get_it: ^9.3.0
+  my_flashlight_plugin:
+    git: https://github.com/olegchysh/my_flashlight_plugin.git
 
 dev_dependencies:
   flutter_test:
