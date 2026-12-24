@@ -1,44 +1,57 @@
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_project/data/local_auth_repository.dart';
-import 'package:my_project/data/local_device_repository.dart';
 import 'package:my_project/domain/app_exception.dart';
-import 'package:my_project/domain/user.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'fake_server.dart';
+import 'fakes.dart';
+
 void main() {
-  const user = User(name: 'Степан', email: 'stepan@example.com');
+  const email = 'stepan@example.com';
 
-  setUp(() => SharedPreferences.setMockInitialValues({}));
-
-  test('реєстрація і вхід', () async {
-    final repository = LocalAuthRepository();
-
-    await repository.register(user, 'password1');
-    await expectLater(
-      repository.register(user, 'password1'),
-      throwsA(isA<AppException>()),
-    );
-    await expectLater(
-      repository.login(user.email, 'wrong'),
-      throwsA(isA<AppException>()),
-    );
-    expect((await repository.login(user.email, 'password1')).name, 'Степан');
-
-    await repository.logout();
-    expect(await repository.getCurrentUser(), isNull);
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    FlutterSecureStorage.setMockInitialValues({});
   });
 
-  test('додавання, зміна і видалення пристрою', () async {
-    final repository = LocalDeviceRepository();
+  test('помилка сервера при неправильному паролі', () async {
+    final services = createServices();
 
-    await repository.addDevice('Лампа');
-    final device = (await repository.getDevices()).last;
-    expect(device.name, 'Лампа');
+    await expectLater(
+      services.auth.login(email, 'wrong-password'),
+      throwsA(
+        isA<AppException>().having(
+          (error) => error.message,
+          'message',
+          'Неправильна пошта або пароль',
+        ),
+      ),
+    );
+  });
 
-    await repository.updateDevice(device.copyWith(name: 'Обігрівач'));
-    expect((await repository.getDevices()).last.name, 'Обігрівач');
+  test('без мережі дані беруться з кешу', () async {
+    final server = FakeServer();
+    final services = createServices(server: server);
+    await services.auth.login(email, 'password1');
+    await services.devices.getDevices();
 
-    await repository.deleteDevice(device.id);
-    expect(await repository.getDevices(), hasLength(2));
+    server.isAvailable = false;
+
+    expect((await services.auth.getCurrentUser())?.email, email);
+    expect((await services.devices.getDevices()).single.name, 'Полив');
+    await expectLater(
+      services.devices.addDevice('Лампа'),
+      throwsA(isA<NetworkException>()),
+    );
+  });
+
+  test('без мережі та кешу буде помилка', () async {
+    final server = FakeServer()..isAvailable = false;
+    final services = createServices(server: server);
+
+    await expectLater(
+      services.devices.getDevices(),
+      throwsA(isA<NetworkException>()),
+    );
   });
 }

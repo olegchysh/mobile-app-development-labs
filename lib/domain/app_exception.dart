@@ -6,3 +6,7 @@ class AppException implements Exception {
   @override
   String toString() => message;
 }
+
+class NetworkException extends AppException {
+  const NetworkException() : super("Немає зв'язку з сервером");
+}

@@ -1,3 +1,4 @@
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:my_project/main.dart';
@@ -6,6 +7,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'fakes.dart';
 
 void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    FlutterSecureStorage.setMockInitialValues({});
+  });
+
   Future<void> tapOn(WidgetTester tester, Finder finder) async {
     await tester.ensureVisible(finder);
     await tester.pumpAndSettle();
@@ -15,7 +21,6 @@ void main() {
 
   for (final size in const [Size(375, 667), Size(800, 1280)]) {
     testWidgets('реєстрація і робота з пристроями, $size', (tester) async {
-      SharedPreferences.setMockInitialValues({});
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -57,7 +62,6 @@ void main() {
   }
 
   testWidgets('без інтернету вхід заблоковано', (tester) async {
-    SharedPreferences.setMockInitialValues({});
     final network = FakeNetworkService()..online = false;
     await tester.pumpWidget(
       GreenhouseApp(
@@ -75,7 +79,6 @@ void main() {
   });
 
   testWidgets('температура і втрата мережі', (tester) async {
-    SharedPreferences.setMockInitialValues({});
     final network = FakeNetworkService();
     final sensors = FakeSensorService();
     await tester.pumpWidget(

@@ -17,20 +17,7 @@ class UserProfileScreen extends StatefulWidget {
 }
 
 class _UserProfileScreenState extends State<UserProfileScreen> {
-  User? _user;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadUser();
-  }
-
-  Future<void> _loadUser() async {
-    final user = await widget.services.auth.getCurrentUser();
-    if (mounted) {
-      setState(() => _user = user);
-    }
-  }
+  late final Future<User?> _user = widget.services.auth.getCurrentUser();
 
   Future<void> _logout() async {
     final isConfirmed = await showDialog<bool>(
@@ -53,23 +40,29 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final user = _user;
-
     return Scaffold(
       appBar: AppBar(title: const Text('Профіль')),
-      body: user == null
-          ? const Center(child: CircularProgressIndicator())
-          : PageBody(
-              children: [
-                PageHeader(
-                  icon: Icons.account_circle,
-                  title: user.name,
-                  subtitle: user.email,
-                ),
-                const InfoRow(label: 'Теплиця', value: 'Томати'),
-                AppButton(text: 'Вийти', onPressed: _logout),
-              ],
-            ),
+      body: FutureBuilder<User?>(
+        future: _user,
+        builder: (context, snapshot) {
+          final user = snapshot.data;
+          if (user == null) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          return PageBody(
+            children: [
+              PageHeader(
+                icon: Icons.account_circle,
+                title: user.name,
+                subtitle: user.email,
+              ),
+              const InfoRow(label: 'Теплиця', value: 'Томати'),
+              AppButton(text: 'Вийти', onPressed: _logout),
+            ],
+          );
+        },
+      ),
     );
   }
 }

@@ -1,13 +1,12 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:my_project/domain/app_exception.dart';
 import 'package:my_project/domain/device.dart';
 import 'package:my_project/services.dart';
 import 'package:my_project/ui/widgets/device_dialog.dart';
-import 'package:my_project/ui/widgets/device_tile.dart';
-import 'package:my_project/ui/widgets/offline_banner.dart';
-import 'package:my_project/ui/widgets/section_title.dart';
-import 'package:my_project/ui/widgets/sensor_grid.dart';
+import 'package:my_project/ui/widgets/device_list.dart';
+import 'package:my_project/ui/widgets/main_layout.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({required this.services, super.key});
@@ -19,8 +18,7 @@ class MainScreen extends StatefulWidget {
 }
 
 class _MainScreenState extends State<MainScreen> {
-  List<Device> _devices = [];
-  bool _isLoading = true;
+  late Future<List<Device>> _devices;
   bool _isOnline = true;
   String? _temperature;
   StreamSubscription<String>? _sensorSubscription;
@@ -29,7 +27,7 @@ class _MainScreenState extends State<MainScreen> {
   @override
   void initState() {
     super.initState();
-    _loadDevices();
+    _devices = widget.services.devices.getDevices();
     _sensorSubscription = widget.services.sensors.temperature.listen(
       (value) => setState(() => _temperature = value),
     );
@@ -55,101 +53,78 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   void _onNetworkChanged(bool isOnline) {
-    setState(() => _isOnline = isOnline);
     if (isOnline) {
       widget.services.sensors.connect();
     } else {
       widget.services.sensors.disconnect();
     }
+    if (isOnline && !_isOnline) {
+      _reload();
+    }
+    setState(() => _isOnline = isOnline);
   }
 
-  Future<void> _loadDevices() async {
-    final devices = await widget.services.devices.getDevices();
-    if (!mounted) {
-      return;
-    }
+  void _reload() {
     setState(() {
-      _devices = devices;
-      _isLoading = false;
+      _devices = widget.services.devices.getDevices();
     });
   }
 
-  Future<void> _addDevice() async {
-    final name = await showDialog<String>(
+  Future<void> _change(Future<void> action) async {
+    try {
+      await action;
+      if (mounted) {
+        _reload();
+      }
+    } on AppException catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(error.message)));
+      }
+    }
+  }
+
+  Future<String?> _askName([String name = '']) {
+    return showDialog<String>(
       context: context,
-      builder: (context) => const DeviceDialog(),
+      builder: (context) => DeviceDialog(name: name),
     );
+  }
+
+  Future<void> _addDevice() async {
+    final name = await _askName();
     if (name != null) {
-      await widget.services.devices.addDevice(name);
-      await _loadDevices();
+      await _change(widget.services.devices.addDevice(name));
     }
   }
 
   Future<void> _editDevice(Device device) async {
-    final name = await showDialog<String>(
-      context: context,
-      builder: (context) => DeviceDialog(name: device.name),
-    );
+    final name = await _askName(device.name);
     if (name != null) {
       await _updateDevice(device.copyWith(name: name));
     }
   }
 
-  Future<void> _updateDevice(Device device) async {
-    await widget.services.devices.updateDevice(device);
-    await _loadDevices();
+  Future<void> _updateDevice(Device device) {
+    return _change(widget.services.devices.updateDevice(device));
   }
 
-  Future<void> _deleteDevice(Device device) async {
-    await widget.services.devices.deleteDevice(device.id);
-    await _loadDevices();
+  Future<void> _deleteDevice(Device device) {
+    return _change(widget.services.devices.deleteDevice(device.id));
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Моя теплиця'),
-        actions: [
-          IconButton(
-            tooltip: 'Профіль',
-            icon: const Icon(Icons.account_circle),
-            onPressed: () => Navigator.pushNamed(context, '/profile'),
-          ),
-        ],
+    return MainLayout(
+      isOnline: _isOnline,
+      temperature: _temperature,
+      onAdd: _addDevice,
+      devices: DeviceList(
+        devices: _devices,
+        onUpdate: _updateDevice,
+        onEdit: _editDevice,
+        onDelete: _deleteDevice,
       ),
-      floatingActionButton: FloatingActionButton(
-        tooltip: 'Додати пристрій',
-        onPressed: _addDevice,
-        child: const Icon(Icons.add),
-      ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            if (!_isOnline) const OfflineBanner(),
-            Expanded(child: _buildContent()),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildContent() {
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
-      children: [
-        const SectionTitle('Датчики'),
-        SensorGrid(temperature: _temperature),
-        const SectionTitle('Пристрої'),
-        if (_isLoading) const Center(child: CircularProgressIndicator()),
-        for (final device in _devices)
-          DeviceTile(
-            device: device,
-            onToggle: (value) => _updateDevice(device.copyWith(isOn: value)),
-            onEdit: () => _editDevice(device),
-            onDelete: () => _deleteDevice(device),
-          ),
-      ],
     );
   }
 }

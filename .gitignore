@@ -46,3 +46,8 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Server
+server/greenhouse.db
+server/secret.key
+__pycache__/

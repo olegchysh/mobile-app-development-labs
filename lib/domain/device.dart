@@ -19,3 +19,10 @@ class Device {
 
   Map<String, dynamic> toJson() => {'id': id, 'name': name, 'isOn': isOn};
 }
+
+List<Device> devicesFromJson(dynamic json) {
+  return [
+    for (final item in json as List<dynamic>)
+      Device.fromJson(item as Map<String, dynamic>),
+  ];
+}
