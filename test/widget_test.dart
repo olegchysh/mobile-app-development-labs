@@ -1,6 +1,8 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:my_project/injection.dart';
+import 'package:my_project/logic/auth_cubit.dart';
 import 'package:my_project/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -25,9 +27,8 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
 
-      await tester.pumpWidget(
-        GreenhouseApp(services: createServices(), isLoggedIn: false),
-      );
+      await setupFakes();
+      await tester.pumpWidget(GreenhouseApp(authCubit: getIt<AuthCubit>()));
 
       await tapOn(tester, find.text('Створити акаунт'));
       await tapOn(tester, find.text('Зареєструватися'));
@@ -63,12 +64,8 @@ void main() {
 
   testWidgets('без інтернету вхід заблоковано', (tester) async {
     final network = FakeNetworkService()..online = false;
-    await tester.pumpWidget(
-      GreenhouseApp(
-        services: createServices(network: network),
-        isLoggedIn: false,
-      ),
-    );
+    await setupFakes(network: network);
+    await tester.pumpWidget(GreenhouseApp(authCubit: getIt<AuthCubit>()));
 
     final fields = find.byType(TextFormField);
     await tester.enterText(fields.at(0), 'stepan@example.com');
@@ -81,12 +78,10 @@ void main() {
   testWidgets('температура і втрата мережі', (tester) async {
     final network = FakeNetworkService();
     final sensors = FakeSensorService();
-    await tester.pumpWidget(
-      GreenhouseApp(
-        services: createServices(network: network, sensors: sensors),
-        isLoggedIn: true,
-      ),
-    );
+    await setupFakes(network: network, sensors: sensors);
+    final authCubit = getIt<AuthCubit>();
+    await authCubit.login('stepan@example.com', 'password1');
+    await tester.pumpWidget(GreenhouseApp(authCubit: authCubit));
     await tester.pumpAndSettle();
 
     sensors.controller.add('25.5');

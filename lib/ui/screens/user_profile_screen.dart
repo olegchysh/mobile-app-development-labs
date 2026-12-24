@@ -1,40 +1,24 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:my_project/domain/user.dart';
-import 'package:my_project/services.dart';
+import 'package:my_project/logic/auth_cubit.dart';
+import 'package:my_project/logic/auth_state.dart';
 import 'package:my_project/ui/widgets/app_button.dart';
 import 'package:my_project/ui/widgets/info_row.dart';
 import 'package:my_project/ui/widgets/logout_dialog.dart';
 import 'package:my_project/ui/widgets/page_body.dart';
 import 'package:my_project/ui/widgets/page_header.dart';
 
-class UserProfileScreen extends StatefulWidget {
-  const UserProfileScreen({required this.services, super.key});
+class UserProfileScreen extends StatelessWidget {
+  const UserProfileScreen({super.key});
 
-  final Services services;
-
-  @override
-  State<UserProfileScreen> createState() => _UserProfileScreenState();
-}
-
-class _UserProfileScreenState extends State<UserProfileScreen> {
-  late final Future<User?> _user = widget.services.auth.getCurrentUser();
-
-  Future<void> _logout() async {
+  Future<void> _logout(BuildContext context) async {
+    final cubit = context.read<AuthCubit>();
     final isConfirmed = await showDialog<bool>(
       context: context,
       builder: (context) => const LogoutDialog(),
     );
-    if (isConfirmed != true) {
-      return;
-    }
-
-    await widget.services.auth.logout();
-    if (mounted) {
-      await Navigator.pushNamedAndRemoveUntil(
-        context,
-        '/login',
-        (route) => false,
-      );
+    if (isConfirmed ?? false) {
+      await cubit.logout();
     }
   }
 
@@ -42,23 +26,17 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Профіль')),
-      body: FutureBuilder<User?>(
-        future: _user,
-        builder: (context, snapshot) {
-          final user = snapshot.data;
-          if (user == null) {
-            return const Center(child: CircularProgressIndicator());
-          }
-
+      body: BlocBuilder<AuthCubit, AuthState>(
+        builder: (context, state) {
           return PageBody(
             children: [
               PageHeader(
                 icon: Icons.account_circle,
-                title: user.name,
-                subtitle: user.email,
+                title: state.user?.name ?? '',
+                subtitle: state.user?.email ?? '',
               ),
               const InfoRow(label: 'Теплиця', value: 'Томати'),
-              AppButton(text: 'Вийти', onPressed: _logout),
+              AppButton(text: 'Вийти', onPressed: () => _logout(context)),
             ],
           );
         },

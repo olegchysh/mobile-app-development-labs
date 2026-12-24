@@ -1,16 +1,14 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:my_project/domain/app_exception.dart';
 import 'package:my_project/domain/validators.dart';
-import 'package:my_project/services.dart';
-import 'package:my_project/ui/widgets/app_button.dart';
+import 'package:my_project/logic/auth_cubit.dart';
 import 'package:my_project/ui/widgets/app_text_field.dart';
+import 'package:my_project/ui/widgets/auth_button.dart';
 import 'package:my_project/ui/widgets/page_body.dart';
 import 'package:my_project/ui/widgets/page_header.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({required this.services, super.key});
-
-  final Services services;
+  const LoginScreen({super.key});
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -20,7 +18,6 @@ class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _email = TextEditingController();
   final _password = TextEditingController();
-  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -29,38 +26,9 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  Future<void> _login() async {
-    if (!_formKey.currentState!.validate()) {
-      return;
-    }
-
-    if (!await widget.services.network.isOnline()) {
-      _showMessage('Немає інтернету');
-      return;
-    }
-    if (!mounted) {
-      return;
-    }
-
-    setState(() => _isLoading = true);
-    try {
-      await widget.services.auth.login(_email.text.trim(), _password.text);
-    } on AppException catch (error) {
-      _showMessage(error.message);
-      if (mounted) {
-        setState(() => _isLoading = false);
-      }
-      return;
-    }
-
-    if (mounted) {
-      await Navigator.pushReplacementNamed(context, '/main');
-    }
-  }
-
-  void _showMessage(String text) {
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  void _login() {
+    if (_formKey.currentState!.validate()) {
+      context.read<AuthCubit>().login(_email.text.trim(), _password.text);
     }
   }
 
@@ -89,7 +57,7 @@ class _LoginScreenState extends State<LoginScreen> {
               validator: validatePassword,
               isPassword: true,
             ),
-            AppButton(text: 'Увійти', isLoading: _isLoading, onPressed: _login),
+            AuthButton(text: 'Увійти', onPressed: _login),
             TextButton(
               onPressed: () => Navigator.pushNamed(context, '/register'),
               child: const Text('Створити акаунт'),

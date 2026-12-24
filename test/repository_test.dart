@@ -1,6 +1,9 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_project/domain/app_exception.dart';
+import 'package:my_project/domain/auth_repository.dart';
+import 'package:my_project/domain/device_repository.dart';
+import 'package:my_project/injection.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_server.dart';
@@ -15,10 +18,10 @@ void main() {
   });
 
   test('помилка сервера при неправильному паролі', () async {
-    final services = createServices();
+    await setupFakes();
 
     await expectLater(
-      services.auth.login(email, 'wrong-password'),
+      getIt<AuthRepository>().login(email, 'wrong-password'),
       throwsA(
         isA<AppException>().having(
           (error) => error.message,
@@ -31,26 +34,26 @@ void main() {
 
   test('без мережі дані беруться з кешу', () async {
     final server = FakeServer();
-    final services = createServices(server: server);
-    await services.auth.login(email, 'password1');
-    await services.devices.getDevices();
+    await setupFakes(server: server);
+    await getIt<AuthRepository>().login(email, 'password1');
+    await getIt<DeviceRepository>().getDevices();
 
     server.isAvailable = false;
 
-    expect((await services.auth.getCurrentUser())?.email, email);
-    expect((await services.devices.getDevices()).single.name, 'Полив');
+    expect((await getIt<AuthRepository>().getCurrentUser())?.email, email);
+    expect((await getIt<DeviceRepository>().getDevices()).single.name, 'Полив');
     await expectLater(
-      services.devices.addDevice('Лампа'),
+      getIt<DeviceRepository>().addDevice('Лампа'),
       throwsA(isA<NetworkException>()),
     );
   });
 
   test('без мережі та кешу буде помилка', () async {
     final server = FakeServer()..isAvailable = false;
-    final services = createServices(server: server);
+    await setupFakes(server: server);
 
     await expectLater(
-      services.devices.getDevices(),
+      getIt<DeviceRepository>().getDevices(),
       throwsA(isA<NetworkException>()),
     );
   });

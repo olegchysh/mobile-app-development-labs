@@ -1,16 +1,14 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:my_project/domain/app_exception.dart';
 import 'package:my_project/domain/user.dart';
 import 'package:my_project/domain/validators.dart';
-import 'package:my_project/services.dart';
-import 'package:my_project/ui/widgets/app_button.dart';
+import 'package:my_project/logic/auth_cubit.dart';
 import 'package:my_project/ui/widgets/app_text_field.dart';
+import 'package:my_project/ui/widgets/auth_button.dart';
 import 'package:my_project/ui/widgets/page_body.dart';
 
 class RegistrationScreen extends StatefulWidget {
-  const RegistrationScreen({required this.services, super.key});
-
-  final Services services;
+  const RegistrationScreen({super.key});
 
   @override
   State<RegistrationScreen> createState() => _RegistrationScreenState();
@@ -21,7 +19,6 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
   final _name = TextEditingController();
   final _email = TextEditingController();
   final _password = TextEditingController();
-  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -31,43 +28,10 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     super.dispose();
   }
 
-  Future<void> _register() async {
-    if (!_formKey.currentState!.validate()) {
-      return;
-    }
-
-    if (!await widget.services.network.isOnline()) {
-      _showMessage('Немає інтернету');
-      return;
-    }
-    if (!mounted) {
-      return;
-    }
-
-    setState(() => _isLoading = true);
-    try {
+  void _register() {
+    if (_formKey.currentState!.validate()) {
       final user = User(name: _name.text.trim(), email: _email.text.trim());
-      await widget.services.auth.register(user, _password.text);
-    } on AppException catch (error) {
-      _showMessage(error.message);
-      if (mounted) {
-        setState(() => _isLoading = false);
-      }
-      return;
-    }
-
-    if (mounted) {
-      await Navigator.pushNamedAndRemoveUntil(
-        context,
-        '/main',
-        (route) => false,
-      );
-    }
-  }
-
-  void _showMessage(String text) {
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+      context.read<AuthCubit>().register(user, _password.text);
     }
   }
 
@@ -98,11 +62,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
               validator: validatePassword,
               isPassword: true,
             ),
-            AppButton(
-              text: 'Зареєструватися',
-              isLoading: _isLoading,
-              onPressed: _register,
-            ),
+            AuthButton(text: 'Зареєструватися', onPressed: _register),
             TextButton(
               onPressed: () => Navigator.pop(context),
               child: const Text('Вже є акаунт'),

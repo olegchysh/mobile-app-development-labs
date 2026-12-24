@@ -1,13 +1,8 @@
 import 'dart:async';
 
-import 'package:my_project/data/api_client.dart';
-import 'package:my_project/data/local_cache.dart';
-import 'package:my_project/data/remote_auth_repository.dart';
-import 'package:my_project/data/remote_device_repository.dart';
-import 'package:my_project/data/token_storage.dart';
 import 'package:my_project/domain/network_service.dart';
 import 'package:my_project/domain/sensor_service.dart';
-import 'package:my_project/services.dart';
+import 'package:my_project/injection.dart';
 
 import 'fake_server.dart';
 
@@ -35,18 +30,14 @@ class FakeSensorService implements SensorService {
   void disconnect() {}
 }
 
-Services createServices({
-  FakeNetworkService? network,
-  FakeSensorService? sensors,
+Future<void> setupFakes({
   FakeServer? server,
-}) {
-  final tokenStorage = TokenStorage();
-  final cache = LocalCache();
-  final api = ApiClient((server ?? FakeServer()).client, tokenStorage);
-
-  return Services(
-    auth: RemoteAuthRepository(api, cache, tokenStorage),
-    devices: RemoteDeviceRepository(api, cache),
+  FakeSensorService? sensors,
+  FakeNetworkService? network,
+}) async {
+  await getIt.reset();
+  setupDependencies(
+    client: (server ?? FakeServer()).client,
     sensors: sensors ?? FakeSensorService(),
     network: network ?? FakeNetworkService(),
   );
